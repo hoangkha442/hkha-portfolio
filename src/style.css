@@ -1,0 +1,1007 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #eff5fd;
+  --ink: #0d1f3f;
+  --dim: #48597a;
+  --rule: #c3d5ee;
+  --nav: #dce8fb;
+  --hover: #c6daf8;
+  --sky: #d3e5ff;
+  --tape: #1457e0;
+  --on: var(--tape); /* what is switched on or selected */
+  --on-ink: white;
+  /* the hologram */
+  --board: #071d4a;
+  --glow: #86dcff;
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --display: 'Unbounded Variable', 'Plus Jakarta Sans Variable', sans-serif;
+  --text: 'Plus Jakarta Sans Variable', sans-serif;
+  --mono: 'Space Mono', monospace;
+  --gap: clamp(20px, 3.4vw, 56px);
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 16px/1.45 var(--text);
+  font-synthesis: none;
+  scrollbar-color: #9bb3d8 var(--paper);
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--on);
+  outline-offset: 5px;
+}
+::selection {
+  color: white;
+  background: var(--tape);
+}
+img,
+svg,
+canvas {
+  display: block;
+}
+.skip {
+  position: fixed;
+  z-index: 80;
+  top: -80px;
+  background: var(--tape);
+  padding: 16px;
+}
+.skip:focus {
+  top: 20px;
+}
+header,
+.project-head {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(20px, 2.25vw);
+  z-index: 20;
+  pointer-events: none;
+}
+/* Words that scroll by fade out under the menu. */
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -26px;
+  background: linear-gradient(var(--paper) 62%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+header.over::before {
+  opacity: 1;
+}
+header > *,
+.project-head > * {
+  pointer-events: auto;
+}
+.home {
+  position: relative;
+}
+.logo,
+.label {
+  display: inline-block;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.logo {
+  letter-spacing: -0.08em;
+  font-size: 26px;
+}
+.logo span {
+  color: var(--on);
+}
+/* The menu while the hologram is behind it */
+.dark {
+  --ink: #f4f8ff;
+  --nav: #123a86;
+  --hover: #2a62c8;
+  --on: var(--glow);
+  --on-ink: var(--board);
+  color: var(--ink);
+}
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 26px;
+  background: var(--nav);
+}
+nav a,
+.action {
+  border-radius: 48px;
+  line-height: 1;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+nav a {
+  font-size: 14px;
+  padding: 9px clamp(13px, 1.45vw, 28px);
+  text-align: center;
+  font-weight: 650;
+}
+nav a {
+  position: relative;
+}
+nav a[aria-current] {
+  color: var(--on-ink);
+}
+.pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  border-radius: 48px;
+  background: var(--on);
+  opacity: 0;
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition:
+    transform 0.6s var(--glide),
+    width 0.6s var(--glide),
+    background 0.35s,
+    opacity 0.3s;
+}
+.located .pill {
+  opacity: 1;
+}
+.action {
+  background: var(--tape);
+  color: white;
+}
+.dark .action {
+  background: white;
+  color: #0a2a72;
+}
+.action {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 15px;
+  padding: 0 24px;
+  font-weight: 750;
+}
+.menu {
+  position: relative;
+  display: none;
+}
+.tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sound,
+.lang {
+  border-radius: 40px;
+  background: var(--nav);
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+.sound {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+/* Says what the button does */
+.sound {
+  position: relative;
+}
+.tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: #0d1f3f;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--glide);
+}
+.dark .tip {
+  background: white;
+  color: #0a2a72;
+}
+.tip b {
+  font-weight: inherit;
+}
+.sound[aria-pressed='false'] .tip b + b,
+.sound[aria-pressed='true'] .tip b:not(b + b) {
+  display: none;
+}
+.sound:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+.bars i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.25);
+  transition: transform 0.3s;
+}
+.bars i:nth-child(2) {
+  transform: scaleY(0.6);
+}
+.bars i:nth-child(3) {
+  transform: scaleY(0.4);
+}
+.sound[aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-ink);
+}
+.sound[aria-pressed='true'] i {
+  animation: beat 0.81s ease-in-out infinite alternate;
+}
+.sound[aria-pressed='true'] i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.sound[aria-pressed='true'] i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+.sound[aria-pressed='true'] i:nth-child(4) {
+  animation-delay: -0.65s;
+}
+@keyframes beat {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.lang {
+  display: flex;
+  padding: 3px;
+}
+.lang button {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 40px;
+  font: 700 13px/1 var(--mono);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.lang [aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-ink);
+}
+/* Lies over the speaker on the desk. Placed by main.js. */
+.speaker {
+  position: absolute;
+  left: -32px;
+  top: -34px;
+  width: 64px;
+  height: 68px;
+  border-radius: 14px;
+}
+.speaker span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: var(--tape);
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.2;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    opacity 0.3s,
+    transform 0.4s var(--glide);
+}
+.speaker span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 4px);
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: inherit;
+  border-radius: 2px;
+}
+/* Out of the way while he fetches a note */
+.busy .speaker:not(:hover, :focus-visible) span {
+  opacity: 0;
+}
+/* Lies over him while he sits at the desk. Placed by main.js. */
+.me {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 45% 45% 28% 28%;
+}
+.me span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(9px) scale(0.9);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--glide);
+}
+.me span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 5px);
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: inherit;
+  border-radius: 2px;
+}
+.me:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: none;
+}
+/* Without a mouse the label shows itself for a moment. */
+@media (hover: none) {
+  .ready .me span {
+    animation: tell 6s 1s both;
+  }
+  .ready.busy .me span {
+    animation: none;
+  }
+}
+@keyframes tell {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(9px) scale(0.9);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Lie over the two pinned notes on the board. Placed by main.js. */
+.note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 8px;
+}
+.speaker b {
+  font-weight: inherit;
+}
+.speaker[aria-pressed='false'] b + b,
+.speaker[aria-pressed='true'] b:not(b + b) {
+  display: none;
+}
+/* While it plays, the notes take the place of the label. */
+.speaker[aria-pressed='true'] span {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.speaker[aria-pressed='true']:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: none;
+}
+.stage,
+.backdrop,
+.room,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stage {
+  position: fixed;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.backdrop {
+  background:
+    radial-gradient(ellipse at 50% 90%, #1c6cf0, transparent 57%),
+    radial-gradient(ellipse at center, #0d3682 0%, var(--board) 65%, #030f2b);
+}
+.room {
+  display: none;
+  background: var(--paper);
+}
+.stage.mail {
+  background: radial-gradient(ellipse 50% 70% at 56% 56%, #f4f9ff, var(--sky) 75%);
+}
+.mail .backdrop,
+.mail .room,
+.mail .readout {
+  display: none;
+}
+.sleep {
+  display: none;
+  position: absolute;
+  left: 60%;
+  top: 16%;
+  font: bold clamp(36px, 5vh, 80px) var(--mono);
+  transform: rotate(-26deg);
+  opacity: var(--asleep);
+}
+.sleep b {
+  font-size: 1.25em;
+}
+.mail .sleep {
+  display: block;
+  animation: nap 2.4s ease-in-out infinite alternate;
+}
+@keyframes nap {
+  to {
+    translate: 8px -18px;
+  }
+}
+.story {
+  position: relative;
+}
+.hero {
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+}
+body {
+  overflow-x: clip;
+}
+main {
+  overflow: clip;
+}
+.hero-content {
+  margin-left: 8.5vw;
+  margin-top: 3vh;
+  display: grid;
+  justify-items: start;
+}
+.name {
+  position: relative;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+.row {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.row > span {
+  display: block;
+}
+h1 {
+  font-size: min(6vw, 13vh);
+}
+.name .label {
+  margin-top: 1.1em;
+  font-size: clamp(13px, min(1.32vw, 2.5vh), 24px);
+  letter-spacing: -0.03em;
+  color: var(--tape);
+}
+.cv,
+.degree .meta,
+.panel span,
+.socials,
+.contact address a,
+.next h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cv {
+  font-weight: 800;
+  width: fit-content;
+  border-bottom: 1.5px solid currentColor;
+  padding: 4px 0;
+  margin-bottom: 24px;
+  transition: color 0.3s;
+}
+.about {
+  /* Shares the first screen with the hero, so the walk and the scan are one movement. */
+  margin-top: -100vh;
+  margin-top: -100svh;
+  height: 410vh;
+  height: 455svh;
+  pointer-events: none;
+}
+.hud {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  color: #e8f7ff;
+  font: 700 clamp(16px, 1.36vw, 25px) / 1.44 var(--mono);
+}
+.panel {
+  --line: clamp(20px, 3.2vw, 70px);
+  position: absolute;
+  --c: #c8f0ff;
+  border: 1px solid #86dcff59;
+  /* bright corners, like a viewfinder */
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 22px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 22px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 22px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 22px,
+    linear-gradient(var(--c) 0 0) 0 100% / 22px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 22px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 22px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 22px,
+    linear-gradient(135deg, #0b2f7ae8, #1457c8c4);
+  background-repeat: no-repeat;
+  border-radius: 3px;
+  padding: 0.9em 1.15em;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--from, -22px), 10px) scale(0.97);
+  transition:
+    opacity 0.45s,
+    transform 0.9s var(--glide),
+    visibility 0s 0.45s;
+}
+.panel.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.12s, 0.12s, 0s;
+}
+.panel::before,
+.panel::after {
+  position: absolute;
+  content: '';
+  left: 100%;
+  top: 50%;
+  background: var(--glow);
+  width: var(--line);
+  height: 1px;
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+  transition: transform 0.6s var(--glide);
+}
+.panel.on::before {
+  transform: none;
+}
+.panel::after {
+  margin-left: var(--line);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transform: scale(0);
+  transition: transform 0.4s var(--glide);
+}
+.panel.on::after {
+  transform: none;
+}
+.panel h2,
+.panel h3 {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1.42em;
+  letter-spacing: -0.04em;
+}
+.panel span {
+  font-size: 0.85em;
+  margin-top: 6px;
+}
+.identity,
+.bio {
+  right: calc(50% + min(15vw, 18vh));
+}
+.identity {
+  top: 24%;
+}
+.bio {
+  top: 51%;
+  width: min(35%, 27.5em);
+}
+.core {
+  --from: 22px;
+  left: calc(50% + min(15vw, 19vh));
+  top: 30%;
+  width: 17.6em;
+}
+.core::before,
+.core::after {
+  left: auto;
+  right: 100%;
+}
+.core::before {
+  transform-origin: 0 50%;
+}
+.core::after {
+  margin: 0 var(--line) 0 0;
+  translate: 50% -50%;
+}
+.core ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.7em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.42em;
+  line-height: 1.3;
+}
+.core li {
+  padding: 0.34em 0.6em;
+  font-size: 0.86em;
+  white-space: nowrap;
+  background: #86dcff24;
+  border-left: 2px solid var(--glow);
+}
+/* The technologies are read out one by one. */
+.core.on li {
+  animation: load 0.5s var(--glide) backwards;
+  animation-delay: calc(0.25s + var(--i) * 0.07s);
+}
+@keyframes load {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+    background: var(--glow);
+  }
+}
+.readout {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 clamp(18px, 3vh, 40px) / 1 var(--mono);
+  color: var(--glow);
+  background: #06204f;
+  border: 1px solid var(--glow);
+  padding: 0.08em 0.29em;
+  opacity: 0;
+}
+.progress {
+  display: none;
+}
+footer {
+  position: relative;
+  background: var(--paper);
+}
+h2 {
+  font-size: clamp(34px, 3.9vw, 66px);
+}
+.up,
+.socials a,
+.back,
+.menu {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  flex: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+  background: var(--nav);
+}
+.up,
+.socials a,
+.back {
+  display: grid;
+}
+.contact {
+  height: 100vh;
+  height: 100svh;
+  position: relative;
+  padding: clamp(96px, 14vh, 200px) 0 0 9.4vw;
+}
+.contact-body {
+  max-width: 28vw;
+}
+.contact h2 {
+  white-space: nowrap;
+}
+.contact p {
+  margin-top: 19px;
+}
+.socials {
+  gap: 13px;
+  margin: 28px 0;
+}
+.socials a {
+  background: white;
+  color: var(--tape);
+}
+address {
+  display: grid;
+  gap: 7px;
+  color: var(--dim);
+  font-style: normal;
+}
+address a {
+  color: var(--ink);
+  font-weight: 670;
+  width: fit-content;
+}
+footer {
+  padding: 48px 5vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+footer .up {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.about-site {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+.hush {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--tape);
+}
+.hush[aria-pressed='false'] {
+  color: var(--dim);
+}
+.hush[aria-pressed='false'] span {
+  text-decoration: line-through;
+}
+.hush[aria-pressed='true'] svg + svg,
+.hush[aria-pressed='false'] svg:first-child {
+  display: none;
+}
+footer small {
+  font-size: 15px;
+}
+dialog {
+  --theme: var(--tape);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  color: var(--ink);
+  margin: 0;
+  padding: 0 0 76px;
+  background: var(--theme);
+  border: none;
+  transition: background 0.5s;
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  animation: in 0.75s var(--glide);
+}
+dialog.leaving {
+  animation: out 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes out {
+  to {
+    translate: 0 100%;
+  }
+}
+dialog::backdrop {
+  background: none;
+}
+dialog article > * {
+  animation: settle 0.9s 0.16s var(--glide) backwards;
+}
+dialog article > :nth-child(2) {
+  animation-delay: 0.26s;
+}
+dialog article > :nth-child(n + 3) {
+  animation-delay: 0.36s;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  place-items: center;
+  color: white;
+}
+.curtain.on {
+  display: grid;
+}
+.curtain svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: var(--tape);
+}
+.curtain b {
+  position: relative;
+  font: 600 clamp(26px, 4vw, 62px) / 1.2 var(--display);
+  letter-spacing: -0.035em;
+}
+.project-head {
+  position: sticky;
+}
+.back {
+  background: white;
+  color: var(--tape);
+}
+.summary,
+.study {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.summary {
+  margin: 38px auto 48px;
+  align-items: center;
+}
+.summary h2 {
+  font-size: clamp(30px, 3.2vw, 54px);
+  margin: 12px 0 26px;
+}
+.summary .meta,
+.summary p,
+.study p {
+  color: var(--ink);
+}
+.summary .tags span {
+  background: #ffffffa6;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions a {
+  margin-top: 14px;
+}
+dialog .demo {
+  max-width: 860px;
+  margin: auto;
+}
+.study {
+  margin: 54px 0;
+}
+.study h3 {
+  margin-bottom: 16px;
+}
+.next {
+  display: grid;
+  justify-content: end;
+  gap: 10px;
+  text-align: right;
+  padding-top: 32px;
+  border-top: 1px solid #0d1f3f33;
+}
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  z-index: 50;
+}
+.loader .logo {
+  font-size: 45px;
+}
+@media (hover: hover) {
+  .action:hover,
+  .socials a:hover {
+    background: var(--ink);
+    color: white;
+  }
+  .dark .action:hover {
+    background: var(--glow);
+    color: var(--board);
+  }
+  nav a:not([aria-current]):hover,
+  .up:hover,
+  .menu:hover,
+  .lang button:not([aria-pressed='true']):hover,
+  .samples button:not([aria-pressed='true']):hover {
+    background: var(--hover);
+  }
+  .layers button:hover,
+  .cv:hover,
+  address a:hover {
+    color: var(--tape);
+  }
+  .sound:hover .tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .speaker:hover span {
+    background: var(--ink);
+  }
+}

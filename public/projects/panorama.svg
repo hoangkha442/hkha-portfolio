@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3183ab"/><stop offset=".6" stop-color="#f5bda0"/><stop offset="1" stop-color="#ffd9a7"/></linearGradient>
+ <linearGradient id="alps" x2=".2" y2="1"><stop stop-color="#426484"/><stop offset="1" stop-color="#70b7c4"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#69d2c9"/><stop offset="1" stop-color="#277989"/></linearGradient>
+ <g id="view">
+ <path d="M0 0H800V450H0Z" fill="url(#sky)"/>
+ <circle cx="434" cy="154" r="82" fill="#ffe394"/>
+ <path d="M0 257V111l89 65 57-71 93 75 70-48 117 103 87-81 18 9 54-50 99 85 116-82v195H0Z" fill="#a997a1"/>
+ <path d="M0 247 85 171 106 188 229 78 303 162 331 151 432 249 497 211 578 132 615 146 672 73 800 214V320H0Z" fill="url(#alps)"/>
+ <path d="M145 153 229 78 303 162 256 139 226 105 204 145 191 132ZM530 179 578 132 615 146 672 73 742 151 684 121 668 105 628 172 589 151 568 168Z" fill="#ffefe5"/>
+ <path d="M0 198Q48 165 139 215T285 249T452 261T666 214L800 128V308H0Z" fill="#286e81"/>
+ <path d="M0 287H800V450H0Z" fill="url(#lake)"/>
+ <path d="M300 300h221l-178 6ZM412 316h164l-74 4ZM307 338h125l-53 4ZM363 352h57l-27 2Z" fill="#c1f9da"/>
+ <path d="M0 150 102 219 164 245 310 295 88 333 0 297ZM800 172 661 245 614 296 509 308 800 345Z" fill="#145761"/>
+ <path d="M0 263 180 326 218 345 402 450H0ZM800 253 702 329 526 371 466 450H800Z" fill="#093d42"/>
+ </g>
+ <clipPath id="window"><rect x="203" y="52" width="394" height="346" rx="20"/></clipPath>
+ <path id="tree" d="M0 -126 24 -68 17 -68 35 -34 26 -34 44 0H-44L-26 -34H-35L-17 -68H-24Z" fill="#082d35"/>
+</defs>
+<use href="#view"/>
+<path fill="#004e5a" opacity=".31" d="M0 0H800V450H0Z"/>
+<use href="#view" clip-path="url(#window)"/>
+<rect x="203" y="52" width="394" height="346" rx="20" stroke="white" stroke-width="4" fill="none"/>
+<g transform="translate(400 220)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-38 0H38M-24 -12-38 0-24 12M24 -12 38 0 24 12"/></g>
+<use href="#tree" transform="translate(68 385) scale(1.72)"/><use href="#tree" transform="translate(146 432) scale(1.29)"/><use href="#tree" transform="translate(733 388) scale(1.8)"/><use href="#tree" transform="translate(651 437) scale(1.2)"/>
+<path d="M0 371Q97 330 301 450H0ZM800 325Q691 356 525 450H800Z" fill="#082d35"/>
+</svg>

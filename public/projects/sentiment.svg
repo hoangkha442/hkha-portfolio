@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+<defs>
+  <linearGradient id="sky" x2=".85" y2="1"><stop stop-color="#f7b3a6"/><stop offset="1" stop-color="#c23a55"/></linearGradient>
+  <radialGradient id="sun" cx=".28" cy=".25" r=".8"><stop stop-color="#fff9ab"/><stop offset=".45" stop-color="#ffe255"/><stop offset=".82" stop-color="#ffb119"/><stop offset="1" stop-color="#f47f24"/></radialGradient>
+  <radialGradient id="rose" cx=".25" cy=".24" r=".82"><stop stop-color="#fff3ea"/><stop offset=".62" stop-color="#ffcdb8"/><stop offset="1" stop-color="#e08f7e"/></radialGradient>
+  <radialGradient id="aqua" cx=".25" cy=".24" r=".8"><stop stop-color="#b3ffef"/><stop offset=".7" stop-color="#4addd7"/><stop offset="1" stop-color="#2495b3"/></radialGradient>
+  <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="21"/></filter>
+  <g id="eyes" fill="#33234c"><ellipse rx="13" ry="22" cx="-55"/><ellipse rx="13" ry="22" cx="55"/><circle r="4" fill="white" cx="-52" cy="-11"/><circle r="4" fill="white" cx="58" cy="-11"/></g>
+  <path id="star" fill="#fffbdf" d="M0 -26Q5 -5 22 0Q5 4 0 25Q-4 4 -21 0Q-4 -5 0 -26"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h800v450H0z"/>
+<g stroke="#ffe6de" fill="none" opacity=".4" stroke-width="2" transform="rotate(-13 400 225)">
+  <ellipse cx="400" cy="225" rx="450" ry="163"/><ellipse cx="400" cy="225" rx="465" ry="192"/>
+</g>
+<ellipse cx="400" cy="357" rx="294" ry="34" fill="#7a1a35" opacity=".66" filter="url(#blur)"/>
+<g transform="translate(184 246) rotate(-15)"><circle r="100" fill="url(#rose)"/><use href="#eyes" transform="translate(11 -9) scale(.72)"/><path d="M-15 42 Q12 14 39 42" fill="none" stroke="#442442" stroke-width="10" stroke-linecap="round"/></g>
+<g transform="translate(627 206) rotate(16)"><circle r="109" fill="url(#aqua)"/><use href="#eyes" transform="translate(-13 -16) scale(.72)"/><path d="M-39 26H15" stroke="#29345c" stroke-width="10" stroke-linecap="round"/></g>
+<g transform="translate(397 224) rotate(-8)"><circle r="147" fill="url(#sun)"/><use href="#eyes" y="-23"/><path d="M-58 22Q0 39 58 22Q47 91 0 88Q-47 89 -58 22" fill="#452045"/><path d="M-31 75Q4 44 33 74Q1 101 -31 75" fill="#ff7085"/><ellipse rx="21" ry="11" cx="-82" cy="14" fill="#ff966c"/><ellipse rx="21" ry="11" cx="82" cy="14" fill="#ff966c"/></g>
+<use href="#star" transform="translate(78 102)"/><use href="#star" transform="translate(238 86) scale(.57)"/><use href="#star" transform="translate(706 343)"/><use href="#star" transform="translate(552 67) scale(.64)"/>
+</svg>

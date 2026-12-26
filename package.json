@@ -1,0 +1,28 @@
+{
+  "name": "studio-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "character": "node scripts/character/build.mjs",
+    "cv": "node scripts/export-cv.mjs",
+    "music": "node scripts/music.mjs",
+    "snapshots": "node scripts/snapshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/unbounded": "^6.0.0",
+    "@fontsource/space-mono": "^5.2.5",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.11",
+    "lucide": "^0.468.0",
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0",
+    "vite": "^7.2.2"
+  }
+}
