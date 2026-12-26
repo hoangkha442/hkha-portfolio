@@ -4,13 +4,13 @@
   position: relative;
   padding-bottom: 60px;
   /* The blue of the hologram fades out over the first screen. */
-  background: linear-gradient(#cfe0ff, #cfe0ff00 90svh) var(--paper);
+  background: linear-gradient(#cfe0ff, #cfe0ff00 calc(90 * var(--svh))) var(--paper);
 }
 /* The city of data behind the hologram grows into the page, from its blue to the light of the page. */
 .bridge {
   position: absolute;
   inset: auto 0 calc(100% - 1px);
-  height: min(46svh, 420px);
+  height: min(calc(46 * var(--svh)), 420px);
   pointer-events: none;
 }
 .bridge i {
@@ -52,8 +52,8 @@
   position: fixed;
   z-index: 12;
   left: clamp(14px, 1.7vw, 38px);
-  top: 24svh;
-  bottom: 20svh;
+  top: calc(24 * var(--svh));
+  bottom: calc(20 * var(--svh));
   width: 24px;
   opacity: 0;
   visibility: hidden;
@@ -258,13 +258,13 @@ dialog p {
   color: var(--tape);
 }
 .stack {
-  height: calc(100svh + var(--count) * 24svh);
+  height: calc(calc(100 * var(--svh)) + var(--count) * calc(24 * var(--svh)));
   margin-top: -28px;
 }
 .stack-view {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   padding: 88px 0 20px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -281,7 +281,7 @@ dialog p {
   grid-template-columns: auto 1fr;
   gap: 16px;
   width: 100%;
-  min-height: min(11.5svh, 84px);
+  min-height: min(calc(11.5 * var(--svh)), 84px);
   align-content: center;
   padding: 8px 18px;
   border-radius: 16px;
@@ -310,7 +310,7 @@ dialog p {
 /* The tower is measured in em, so one font size fits it to any screen. */
 .tower {
   --step: 3em;
-  font-size: min(1.8svh, 0.96vw);
+  font-size: min(calc(1.8 * var(--svh)), 0.96vw);
   height: 43em;
   display: grid;
   place-items: center;
@@ -826,13 +826,13 @@ dialog .tags span {
   .project {
     position: sticky;
     top: calc(90px + var(--i) * 9px);
-    min-height: min(560px, 100svh - 132px);
+    min-height: min(560px, calc(100 * var(--svh)) - 132px);
   }
 }
 .demo {
   position: relative;
   align-self: stretch;
-  min-height: min(390px, 100svh - 180px);
+  min-height: min(390px, calc(100 * var(--svh)) - 180px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1031,7 +1031,7 @@ dialog .tags span {
   margin: auto 0;
 }
 .class {
-  max-height: 46svh;
+  max-height: calc(46 * var(--svh));
 }
 .class circle {
   fill: #8db8f7;
@@ -1120,7 +1120,7 @@ dialog .tags span {
 }
 .globe {
   position: relative;
-  height: clamp(340px, 70svh, 560px);
+  height: clamp(340px, calc(70 * var(--svh)), 560px);
   touch-action: pan-y;
 }
 .globe canvas {
@@ -1334,18 +1334,18 @@ dialog .tags span {
 @media (max-aspect-ratio: 1/1), (max-width: 740px) and (min-height: 581px) {
   .stack-view {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 36svh 1fr;
+    grid-template-rows: calc(36 * var(--svh)) 1fr;
     padding: 76px 0 12px;
     gap: 8px;
     align-items: start;
   }
   .tower {
     order: -1;
-    font-size: min(0.8svh, 1.95vw);
+    font-size: min(calc(0.8 * var(--svh)), 1.95vw);
     height: 100%;
   }
   .layers button {
-    min-height: min(6.2svh, 58px);
+    min-height: min(calc(6.2 * var(--svh)), 58px);
     padding: 5px 12px;
     gap: 12px;
     font-size: 17px;

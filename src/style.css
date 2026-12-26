@@ -19,12 +19,18 @@
   --display: 'Unbounded Variable', 'Plus Jakarta Sans Variable', sans-serif;
   --text: 'Plus Jakarta Sans Variable', sans-serif;
   --mono: 'Space Mono', monospace;
+  --svh: 1vh; /* a hundredth of the screen height. On phones main.js holds it still. */
   --gap: clamp(20px, 3.4vw, 56px);
   color: var(--ink);
   background: var(--paper);
   font: 500 16px/1.45 var(--text);
   font-synthesis: none;
   scrollbar-color: #9bb3d8 var(--paper);
+}
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
 }
 body,
 h1,
@@ -469,10 +475,11 @@ nav a[aria-current] {
   height: 100%;
   pointer-events: none;
 }
+/* Reaches behind the address bar of a phone, which comes and goes. */
 .stage {
   position: fixed;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--svh));
+  height: var(--tall, 100lvh);
   overflow: hidden;
   isolation: isolate;
 }
@@ -498,7 +505,7 @@ nav a[aria-current] {
   position: absolute;
   left: 60%;
   top: 16%;
-  font: bold clamp(36px, 5vh, 80px) var(--mono);
+  font: bold clamp(36px, calc(5 * var(--svh)), 80px) var(--mono);
   transform: rotate(-26deg);
   opacity: var(--asleep);
 }
@@ -518,8 +525,7 @@ nav a[aria-current] {
   position: relative;
 }
 .hero {
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   display: flex;
   align-items: center;
   position: sticky;
@@ -533,7 +539,7 @@ main {
 }
 .hero-content {
   margin-left: 8.5vw;
-  margin-top: 3vh;
+  margin-top: calc(3 * var(--svh));
   display: grid;
   justify-items: start;
 }
@@ -558,11 +564,11 @@ h2 {
   display: block;
 }
 h1 {
-  font-size: min(6vw, 13vh);
+  font-size: min(6vw, calc(13 * var(--svh)));
 }
 .name .label {
   margin-top: 1.1em;
-  font-size: clamp(13px, min(1.32vw, 2.5vh), 24px);
+  font-size: clamp(13px, min(1.32vw, calc(2.5 * var(--svh))), 24px);
   letter-spacing: -0.03em;
   color: var(--tape);
 }
@@ -586,17 +592,14 @@ h1 {
 }
 .about {
   /* Shares the first screen with the hero, so the walk and the scan are one movement. */
-  margin-top: -100vh;
-  margin-top: -100svh;
-  height: 410vh;
-  height: 455svh;
+  margin-top: calc(-100 * var(--svh));
+  height: calc(455 * var(--svh));
   pointer-events: none;
 }
 .hud {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   color: #e8f7ff;
   font: 700 clamp(16px, 1.36vw, 25px) / 1.44 var(--mono);
 }
@@ -670,7 +673,7 @@ h1 {
 }
 .identity,
 .bio {
-  right: calc(50% + min(15vw, 18vh));
+  right: calc(50% + min(15vw, calc(18 * var(--svh))));
 }
 .identity {
   top: 24%;
@@ -681,7 +684,7 @@ h1 {
 }
 .core {
   --from: 22px;
-  left: calc(50% + min(15vw, 19vh));
+  left: calc(50% + min(15vw, calc(19 * var(--svh))));
   top: 30%;
   width: 17.6em;
 }
@@ -730,7 +733,7 @@ h1 {
   top: 88%;
   left: 50%;
   transform: translateX(-50%);
-  font: 700 clamp(18px, 3vh, 40px) / 1 var(--mono);
+  font: 700 clamp(18px, calc(3 * var(--svh)), 40px) / 1 var(--mono);
   color: var(--glow);
   background: #06204f;
   border: 1px solid var(--glow);
@@ -767,10 +770,9 @@ h2 {
   display: grid;
 }
 .contact {
-  height: 100vh;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   position: relative;
-  padding: clamp(96px, 14vh, 200px) 0 0 9.4vw;
+  padding: clamp(96px, calc(14 * var(--svh)), 200px) 0 0 9.4vw;
 }
 .contact-body {
   max-width: 28vw;
@@ -963,17 +965,6 @@ dialog .demo {
   text-align: right;
   padding-top: 32px;
   border-top: 1px solid #0d1f3f33;
-}
-.loader {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--paper);
-  z-index: 50;
-}
-.loader .logo {
-  font-size: 45px;
 }
 @media (hover: hover) {
   .action:hover,

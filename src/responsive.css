@@ -84,18 +84,18 @@
     align-items: flex-start;
   }
   .hero-content {
-    margin: clamp(85px, 13svh, 190px) 0 0;
+    margin: clamp(85px, calc(13 * var(--svh)), 190px) 0 0;
     justify-items: center;
     text-align: center;
   }
   h1 {
-    font-size: min(11vw, 6.6svh);
+    font-size: min(11vw, calc(6.6 * var(--svh)));
   }
   .name .label {
-    font-size: min(3.1vw, 1.9svh);
+    font-size: min(3.1vw, calc(1.9 * var(--svh)));
   }
   .hud {
-    font-size: clamp(13px, 1.8svh, 19px);
+    font-size: clamp(13px, calc(1.8 * var(--svh)), 19px);
   }
   .panel {
     left: 6%;
@@ -170,16 +170,16 @@
     width: 5ch;
   }
   .contact {
-    padding: 10svh 6vw 0;
+    padding: calc(10 * var(--svh)) 6vw 0;
   }
   .contact-body {
     max-width: 90%;
   }
   .contact h2 {
-    font-size: min(9vw, 4.6svh);
+    font-size: min(9vw, calc(4.6 * var(--svh)));
   }
   .contact p {
-    font-size: clamp(14px, 1.85svh, 19px);
+    font-size: clamp(14px, calc(1.85 * var(--svh)), 19px);
     line-height: 1.4;
     margin-top: 11px;
   }
@@ -246,7 +246,8 @@
     font-size: 13px;
   }
 }
-@media (max-height: 750px) and (orientation: portrait) {
+/* Low upright screens. main.js sets the classes, because a media query would switch with the address bar. */
+:where(:root.low) {
   .contact {
     padding-top: 78px;
   }
@@ -257,7 +258,7 @@
     margin: 9px 0;
   }
   .contact h2 {
-    font-size: 4svh;
+    font-size: calc(4 * var(--svh));
     white-space: normal;
   }
   .contact h2 br {
@@ -268,7 +269,7 @@
     font-size: 13px;
   }
 }
-@media (max-height: 630px) and (orientation: portrait) {
+:where(:root.lower) {
   .contact p {
     display: none;
   }
@@ -276,7 +277,7 @@
     margin-top: 74px;
   }
   .name h1 {
-    font-size: 5.4svh;
+    font-size: calc(5.4 * var(--svh));
   }
   .identity h2 {
     font-size: 12px;
@@ -289,7 +290,7 @@
     height: 80px;
   }
   .hud {
-    font-size: clamp(14px, min(1.36vw, 3svh), 25px);
+    font-size: clamp(14px, min(1.36vw, calc(3 * var(--svh))), 25px);
   }
   .identity {
     top: 21%;
@@ -298,10 +299,10 @@
     top: 25%;
   }
   .contact {
-    padding-top: clamp(80px, 15svh, 104px);
+    padding-top: clamp(80px, calc(15 * var(--svh)), 104px);
   }
   .contact h2 {
-    font-size: min(3.7vw, 8svh);
+    font-size: min(3.7vw, calc(8 * var(--svh)));
   }
   .contact p {
     margin-top: 12px;

@@ -1,5 +1,4 @@
 import * as T from 'three'
-import url from './kha.bin?url'
 import { texture } from './shapes'
 
 // The logo printed small on the left of the chest: its middle and width, seen from the front.
@@ -21,9 +20,9 @@ const logo = () =>
   })
 
 // The sculpted parts of the character, made by scripts/character/build.mjs.
-export async function loadFigure() {
+export async function loadFigure(file) {
   // The logo is drawn once, so its letters have to be there.
-  const [response] = await Promise.all([fetch(url), document.fonts?.load(FONT, '<KHA/>').catch(() => {})])
+  const [response] = await Promise.all([file, document.fonts?.load(FONT, '<KHA/>').catch(() => {})])
   if (!response.ok) throw new Error('Character: ' + response.status)
   const buffer = await new Response(
     response.body.pipeThrough(new DecompressionStream('gzip')),

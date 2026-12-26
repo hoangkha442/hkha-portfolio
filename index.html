@@ -10,14 +10,114 @@
     />
     <title>Chau Hoang Kha - Full-Stack Developer &amp; Lecturer</title>
     <link rel="icon" href="/kha.svg" type="image/svg+xml" />
+    <!-- The loading screen is part of the page, so it shows before anything else has arrived. See src/loading.js -->
+    <style>
+      @font-face {
+        font-family: 'Space Mono';
+        font-weight: 700;
+        font-display: block;
+        src: url('/node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff2') format('woff2');
+      }
+      html {
+        background: #eff5fd;
+      }
+      .loader {
+        --done: 0;
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-items: center;
+        font: 700 clamp(46px, 7.5vw, 68px) / 1.45 'Space Mono', monospace;
+        color: #0d1f3f;
+      }
+      .loader::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #eff5fd;
+        opacity: var(--cover, 1);
+      }
+      .loader div {
+        position: relative;
+        letter-spacing: -0.08em;
+        white-space: nowrap;
+      }
+      .loader b {
+        display: block;
+        font-weight: inherit;
+      }
+      .loader .faint {
+        position: absolute;
+        inset: 0;
+        color: #c9daf2;
+      }
+      .loader .drawn {
+        clip-path: inset(-10% calc(100% - var(--done) * 100%) -10% 0);
+      }
+      .loader .drawn span {
+        color: #1457e0;
+      }
+      /* The scanner that draws it, with the number below */
+      .loader em {
+        position: absolute;
+        left: calc(var(--done) * 100%);
+        top: 4%;
+        bottom: 4%;
+        width: 2px;
+        margin-left: -1px;
+        border-radius: 2px;
+        background: #1457e0;
+        box-shadow: 0 0 14px 1px #1457e066;
+      }
+      .loader i {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 12px);
+        translate: -50%;
+        font-size: 13px;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        color: #48597a;
+      }
+      .loader a {
+        display: none;
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 14px);
+        translate: -50%;
+        padding: 10px 18px;
+        border-radius: 24px;
+        background: #1457e0;
+        color: white;
+        font-size: 14px;
+        letter-spacing: 0;
+        text-decoration: none;
+      }
+      .loader.failed a {
+        display: block;
+      }
+      .loader.failed em {
+        display: none;
+      }
+    </style>
+    <noscript><style>.loader { display: none; }</style></noscript>
   </head>
   <body>
+    <div class="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div>
+        <b class="faint" aria-hidden="true">&lt;KHA/&gt;</b><b class="drawn">&lt;KHA<span>/</span>&gt;</b
+        ><em><i>000</i></em
+        ><a href="">Tải lại · Reload</a>
+      </div>
+    </div>
     <div id="app"></div>
     <noscript
       >Chau Hoang Kha · Full-Stack Developer &amp; Lecturer ·
       <a href="mailto:chauhoangkha442@gmail.com">Get in touch</a> ·
       <a href="/Chau-Hoang-Kha-CV.pdf">Download CV</a></noscript
     >
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/boot.js"></script>
   </body>
 </html>

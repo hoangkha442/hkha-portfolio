@@ -14,8 +14,10 @@ import { makeSounds } from './sounds'
 import { makeSections } from './sections'
 import { createWorld } from './three/world'
 import { loadFigure } from './three/figure'
+import { figure, loaded, breathe, finish } from './loading'
 import { WALK, SCAN, WORK, toWork, clamp, glide, follow, hill } from './motion'
 
+for (const part of ['styles', 'core', 'webgl', 'page']) loaded(part)
 // Choices kept for the next visit. Storage can be blocked, which is fine.
 const saved = {
   get(key) {
@@ -35,6 +37,11 @@ let lang = [new URLSearchParams(location.search).get('lang'), saved.get('lang'),
 )
 lang ??= 'en'
 mount(lang)
+// The letters are there before the page is shown (no space in the sample: every alphabet has one), unless they take too long.
+const letters = Promise.all(['--display', '--text', '--mono'].map((name) => document.fonts.load(`700 20px ${getComputedStyle(document.documentElement).getPropertyValue(name)}`, lang === 'vi' ? 'Khaế' : 'Kha'))).then(
+  () => loaded('fonts'),
+  () => {},
+)
 const $ = (q) => document.querySelector(q)
 const stage = $('.stage'),
   header = $('header'),
@@ -70,13 +77,19 @@ const badgeText = () => {
 }
 let world
 try {
-  world = createWorld(stage, await loadFigure(), (name) => sounds.play(name))
+  await breathe()
+  const shapes = await loadFigure(figure)
+  loaded('figure')
+  await breathe()
+  world = createWorld(stage, shapes, (name) => sounds.play(name))
+  loaded('scene', 0.35)
+  await breathe()
   world.label(...badgeText())
 } catch (error) {
   console.error(error)
   document.documentElement.classList.add('fallback')
 }
-let w, h, storyEnd, contactStart, mobile, sections
+let w, h, tall, storyEnd, contactStart, mobile, sections
 let active = -1,
   latestY = -1,
   shown = scrollY,
@@ -106,9 +119,37 @@ function measure() {
   sections = navLinks.map((a) => (a.hash === '#about' ? (SCAN[0] + 0.05) * h : topOf($(a.hash))))
   latestY = -1
 }
+// The address bar of a phone comes and goes while scrolling, which must not zoom the scenes or move the page.
+// The height is taken once and kept until the phone is turned or its screen is split. Only the part behind the bar may grow.
+const phone = matchMedia('(pointer: coarse)')
+let heldWidth = 0,
+  heldHeight = 0
+const sameScreen = ({ clientWidth, clientHeight } = document.documentElement) =>
+  clientWidth === heldWidth && Math.abs(clientHeight - heldHeight) < 150
+function hold() {
+  const { style, clientWidth, clientHeight } = document.documentElement
+  if (!phone.matches) {
+    style.removeProperty('--svh')
+    style.removeProperty('--tall')
+    heldWidth = 0
+  } else if (!sameScreen()) {
+    style.removeProperty('--svh')
+    style.removeProperty('--tall')
+    heldWidth = clientWidth
+    heldHeight = clientHeight
+    const least = hero.offsetHeight,
+      most = Math.max(least, stage.offsetHeight, innerHeight)
+    style.setProperty('--svh', least / 100 + 'px')
+    style.setProperty('--tall', most + 'px')
+  }
+}
 function reset() {
+  hold()
   w = document.documentElement.clientWidth
   h = hero.offsetHeight
+  document.documentElement.classList.toggle('low', w <= h && h <= 750)
+  document.documentElement.classList.toggle('lower', w <= h && h <= 630)
+  tall = stage.offsetHeight
   mobile = matchMedia('(max-aspect-ratio: 1/1), (max-width: 740px) and (min-height: 581px)').matches
   storyEnd = story.offsetHeight - h
   // The room may use everything beside the name, or below it on a phone.
@@ -121,6 +162,7 @@ function reset() {
     mobile
       ? { left: w * 0.03, right: w * 0.97, top: top + h * 0.03, bottom: h * 0.97 }
       : { left: name.right + w * 0.02, right: w * 0.985, top: header.offsetHeight * 0.86, bottom: h * 0.985 },
+    tall,
   )
   measure()
   movePill()
@@ -136,11 +178,22 @@ function movePill() {
   nav.style.setProperty('--h', link.offsetHeight + 'px')
 }
 reset()
-world?.warm()
+await world?.warm(async (share) => {
+  loaded('scene', 0.35 + 0.65 * share)
+  await breathe()
+})
 let resizing
 window.addEventListener('resize', () => {
   clearTimeout(resizing)
-  resizing = setTimeout(reset, 110)
+  resizing = setTimeout(() => {
+    if (!phone.matches || !sameScreen()) reset()
+    else if (innerHeight > tall) {
+      tall = innerHeight
+      document.documentElement.style.setProperty('--tall', tall + 'px')
+      world?.stretch(tall)
+      forceDraw = true
+    }
+  }, 110)
 })
 new ResizeObserver(measure).observe(content)
 document.fonts?.ready.then(reset)
@@ -484,7 +537,7 @@ function animate(time, delta) {
   lenis.raf(time * 1000)
   if (document.hidden || (dialog.open && !leaving)) return
   const y = Math.max(0, scrollY)
-  const inContact = y >= contactStart - h
+  const inContact = y >= contactStart - tall
   parts.frame(dt)
   const offstage = !inContact && y > storyEnd + h
   if (!motion.matches) phase += dt
@@ -517,6 +570,25 @@ function animate(time, delta) {
     stage.style.setProperty('--asleep', 1 - wake)
   }
   wasContact = inContact
+  // Fewer pixels on slow machines. If that gains nothing, the browser itself holds
+  // the frame rate down (battery saver), and the full sharpness comes back.
+  // Before drawing, because it empties the canvas.
+  pace += (Math.min(delta, 100) - pace) * 0.1
+  if (delta > 30) {
+    slow++
+    quick = 0
+  } else {
+    slow = Math.max(0, slow - 2)
+    if (++quick > 120) paceBefore = 0
+  }
+  if (slow > 50 && world && !capped) {
+    slow = 0
+    paceBefore ||= pace
+    if (!world.lighten() && pace > paceBefore * 0.9) {
+      capped = true
+      world.sharpen()
+    }
+  }
   world?.render({
     p,
     work: work && { ...work, t: trip },
@@ -552,34 +624,40 @@ function animate(time, delta) {
       b.style.pointerEvents = pinned ? '' : 'none'
     })
   }
-  // Fewer pixels on slow machines. If that gains nothing, the browser itself holds
-  // the frame rate down (battery saver), and the full sharpness comes back.
-  pace += (Math.min(delta, 100) - pace) * 0.1
-  if (delta > 30) {
-    slow++
-    quick = 0
-  } else {
-    slow = Math.max(0, slow - 2)
-    if (++quick > 120) paceBefore = 0
-  }
-  if (slow > 50 && world && !capped) {
-    slow = 0
-    paceBefore ||= pace
-    if (!world.lighten() && pace > paceBefore * 0.9) {
-      capped = true
-      world.sharpen()
-    }
-  }
 }
 gsap.ticker.add(animate)
-requestAnimationFrame(() => {
-  if (motion.matches) return hero.classList.add('ready'), $('.loader').remove()
+await Promise.race([letters, new Promise((next) => setTimeout(next, 1500))])
+await finish()
+const loader = $('.loader')
+if (motion.matches) {
+  hero.classList.add('ready')
+  loader.remove()
+} else {
+  // The logo flies to its place in the header. Further down the page it just fades.
+  const drawn = loader.querySelector('div'),
+    logo = $('header .logo'),
+    from = drawn.getBoundingClientRect(),
+    to = logo.getBoundingClientRect(),
+    flies = scrollY < 5 && to.width > 0
+  if (flies) logo.style.visibility = 'hidden'
+  loader.style.pointerEvents = 'none'
   gsap
-    .timeline({ delay: 0.1 })
-    .to('.loader', { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' })
-    .add(() => $('.loader')?.remove())
-    .to(intro, { v: 1, duration: 1.9, ease: 'power3.out' }, 0.05)
-    .from('.hero .row > span', { yPercent: 112, duration: 1.15, stagger: 0.11, ease: 'power4.out' }, 0.2)
-    .from('.hero .label', { scale: 0.6, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.7)' }, 0.75)
+    .timeline()
+    .to(loader.querySelectorAll('em, .faint'), { opacity: 0, duration: 0.3, ease: 'power1.out' })
+    .to(loader, { '--cover': 0, duration: 0.55, ease: 'power1.inOut' }, flies ? 0.42 : 0.12)
+    .to(
+      drawn,
+      flies
+        ? { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width, transformOrigin: '0 0', duration: 0.95, ease: 'power3.inOut' }
+        : { opacity: 0, duration: 0.4 },
+      0.05,
+    )
+    .add(() => {
+      logo.style.visibility = ''
+      loader.remove()
+    })
+    .to(intro, { v: 1, duration: 1.9, ease: 'power3.out' }, 0.4)
+    .from('.hero .row > span', { yPercent: 112, duration: 1.15, stagger: 0.11, ease: 'power4.out' }, 0.55)
+    .from('.hero .label', { scale: 0.6, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.7)' }, 1.1)
     .add(() => hero.classList.add('ready'))
-})
+}

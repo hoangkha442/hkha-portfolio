@@ -252,7 +252,7 @@ function page(lang) {
     <small>© ${new Date().getFullYear()} ${fullName} · ${ui.footer}</small></div></footer>
   <div class="curtain" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path /></svg><b></b></div>
   <dialog aria-labelledby="project-title" data-lenis-prevent></dialog>
-  <div class="loader" aria-hidden="true">${brand}</div>
+
 `
 }
 export function mount(lang) {

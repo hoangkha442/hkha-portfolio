@@ -131,6 +131,7 @@ export function createWorld(stage, figure, cue) {
 
   let width,
     height,
+    tall, // of the canvas, which goes on behind the address bar of a phone
     mobile,
     short = 0,
     awake = 0, // seconds since he opened his eyes
@@ -198,7 +199,7 @@ export function createWorld(stage, figure, cue) {
     camera.position.y += ty
     camera.position.z += tz
     camera.lookAt(tx, ty, tz)
-    camera.setViewOffset(width, height, (0.5 - x) * width, (0.5 - y) * height, width, height)
+    camera.setViewOffset(width, height, (0.5 - x) * width, (0.5 - y) * height, width, tall)
   }
   // The closest view of the room that shows all of it on any screen. `free` is the part of the
   // page beside or below the name. Only the rug may reach under the name and a little over the edge.
@@ -258,26 +259,34 @@ export function createWorld(stage, figure, cue) {
       mix(view.y, mobile ? 0.38 : 0.515, turn),
     )
   }
-  function resize(w, h, isMobile, free) {
+  function resize(w, h, isMobile, free, canvasHeight = h) {
     width = w
     height = h
+    tall = canvasHeight
     mobile = isMobile
     // On short phones he stands further away, clear of the address above him.
     short = Math.min(1, Math.max(0, (880 - h) / 180))
     if (free) fitRoom(free)
+    fill()
+  }
+  function fill() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.5) * density)
-    renderer.setSize(w, h, false)
+    renderer.setSize(width, tall, false)
+  }
+  function stretch(canvasHeight) {
+    tall = canvasHeight
+    fill()
   }
   // Trade sharpness for a steady frame rate on slow graphics chips.
   function lighten() {
     if (density < 0.7) return false
     density *= 0.8
-    resize(width, height, mobile)
+    fill()
     return true
   }
   function sharpen() {
     density = 1
-    resize(width, height, mobile)
+    fill()
   }
   function drawRoom(p) {
     renderer.setClearColor(ground, 1)
@@ -411,7 +420,7 @@ export function createWorld(stage, figure, cue) {
   const corner = new T.Vector3()
   function speaker() {
     corner.copy(desk.speaker).project(camera)
-    return { x: (corner.x * 0.5 + 0.5) * width, y: (0.5 - corner.y * 0.5) * height }
+    return { x: (corner.x * 0.5 + 0.5) * width, y: (0.5 - corner.y * 0.5) * tall }
   }
   // The part of the page he covers while he sits at the desk
   function him() {
@@ -428,32 +437,36 @@ export function createWorld(stage, figure, cue) {
       box[2] = Math.min(box[2], corner.y)
       box[3] = Math.max(box[3], corner.y)
     }
-    return { x: (box[0] * 0.5 + 0.5) * width, y: (0.5 - box[3] * 0.5) * height, width: ((box[1] - box[0]) / 2) * width, height: ((box[3] - box[2]) / 2) * height }
+    return { x: (box[0] * 0.5 + 0.5) * width, y: (0.5 - box[3] * 0.5) * tall, width: ((box[1] - box[0]) / 2) * width, height: ((box[3] - box[2]) / 2) * tall }
   }
   // Where the pinned notes are on the page, for the buttons that lie over them.
   function notes() {
     return errand.cards.map(({ home, mode }) => {
       corner.copy(home).project(camera)
       const x = (corner.x * 0.5 + 0.5) * width,
-        y = (0.5 - corner.y * 0.5) * height
+        y = (0.5 - corner.y * 0.5) * tall
       corner.copy(home)
       corner.y -= 0.6
       corner.project(camera)
-      return { x, y, size: (0.5 - corner.y * 0.5) * height - y, pinned: mode === 'pinned' }
+      return { x, y, size: (0.5 - corner.y * 0.5) * tall - y, pinned: mode === 'pinned' }
     })
   }
   // Draw every scene once behind the loader, so none of them stalls the first scroll.
-  function warm() {
+  // `rest` is called in between with the share that is done.
+  async function warm(rest) {
     const idle = { progress: 0.5, wake: 0, t: 0, dt: 0.016, mx: 0, my: 0, intro: 1, still: true }
     render({ ...idle, p: 0 })
+    await rest(0.4)
     phone.warm()
     renderer.render(scene, camera)
     render({ ...idle, p: 0.6 })
+    await rest(0.7)
     render({ ...idle, p: 1 })
     lanyard.wear()
+    await rest(0.85)
     render({ ...idle, p: 1, contact: true })
     lanyard.reset()
     lastP = 0
   }
-  return { resize, render, lighten, sharpen, warm, speaker, notes, him, errand, badge: lanyard, label: lanyard.label }
+  return { resize, stretch, render, lighten, sharpen, warm, speaker, notes, him, errand, badge: lanyard, label: lanyard.label }
 }
